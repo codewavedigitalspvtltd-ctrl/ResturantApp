@@ -1,0 +1,70 @@
+# CocoaPods master config
+platform :ios, '16.0'   # Compatible with Firebase and GoogleMaps
+
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+# --- Flutter root lookup (auto-generated section) ---
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. Run 'flutter pub get' first."
+  end
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}."
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+# --- Flutter iOS setup ---
+flutter_ios_podfile_setup
+
+target 'Runner' do
+  # ✅ Needed for Firebase, Google Maps, and other static Swift pods
+  use_frameworks! :linkage => :static
+  use_modular_headers!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+
+  # Unit Tests target (optional)
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+# --- Post-install fixes for Google Maps & Firebase ---
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+
+    # ✅ Enable modern Swift/ObjC module support
+    target.build_configurations.each do |config|
+      config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
+      config.build_settings['CLANG_ENABLE_MODULES'] = 'YES'
+    end
+
+    # ✅ Fix for "module 'GoogleMaps' not found"
+    if ['GoogleMaps', 'GoogleMapsBase', 'GoogleMapsCore', 'GoogleMapsUtils'].include? target.name
+      target.build_configurations.each do |config|
+        config.build_settings['DEFINES_MODULE'] = 'YES'
+        config.build_settings['HEADER_SEARCH_PATHS'] ||= '$(inherited)'
+        config.build_settings['HEADER_SEARCH_PATHS'] << ' $(PODS_ROOT)/GoogleMaps/**'
+      end
+    end
+
+    # ✅ Prevent warnings from certain Firebase pods (optional but clean)
+    if target.name == 'FirebaseCoreInternal'
+      target.build_configurations.each do |config|
+        config.build_settings['GCC_WARN_INHIBIT_ALL_WARNINGS'] = 'YES'
+      end
+    end
+  end
+end
