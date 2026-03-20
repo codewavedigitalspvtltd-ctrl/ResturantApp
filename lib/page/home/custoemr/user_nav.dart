@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:foodapp/config/colors.dart';
 import 'package:foodapp/page/home/custoemr/search_page.dart';
 import 'package:foodapp/page/home/custoemr/user_all_orders.dart';
@@ -7,7 +6,6 @@ import 'package:foodapp/page/home/custoemr/user_home.dart';
 import 'package:foodapp/page/home/custoemr/user_profile.dart';
 import 'package:foodapp/widgets/txt_widget.dart';
 import 'package:get/get.dart';
-
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 class BottomNavUser extends StatefulWidget {

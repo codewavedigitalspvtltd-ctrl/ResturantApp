@@ -44,7 +44,7 @@ class _AddItemState extends State<AddItem> {
     'Lunch',
     'Breakfast',
     'Dinner',
-    'Supper',
+    'Snack',
   ];
 
   // ------------------ Helpers ------------------

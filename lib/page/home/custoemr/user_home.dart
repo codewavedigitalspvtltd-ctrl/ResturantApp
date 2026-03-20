@@ -376,49 +376,85 @@ class _UserHomeState extends State<UserHome> {
                         final name = data['name'] ?? "Unnamed";
 
                         return Padding(
-                          padding: const EdgeInsets.only(right: 18.0),
+                          padding: const EdgeInsets.only(right: 18),
                           child: GestureDetector(
                             onTap: () {
                               Get.to(() => UserRestaurantView(
                                     restaurantId: data['id'] ?? docs[index].id,
                                   ));
                             },
-                            child: Stack(
-                              children: [
-                                image.toString().startsWith("http")
-                                    ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: FancyShimmerImage(
-                                          imageUrl: image,
-                                          height: 17.h,
-                                          width: 27.h,
-                                          boxFit: BoxFit.cover,
+                            child: Container(
+                              width: 28.h,
+                              height: 18.h,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.18),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(18),
+                                child: Stack(
+                                  children: [
+                                    /// IMAGE
+                                    image.toString().startsWith("http")
+                                        ? FancyShimmerImage(
+                                            imageUrl: image,
+                                            height: 18.h,
+                                            width: 28.h,
+                                            boxFit: BoxFit.cover,
+                                          )
+                                        : Image.asset(
+                                            image,
+                                            height: 18.h,
+                                            width: 28.h,
+                                            fit: BoxFit.cover,
+                                          ),
+
+                                    /// DARK GRADIENT OVERLAY
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Colors.transparent,
+                                            Colors.black.withOpacity(0.55),
+                                          ],
                                         ),
-                                      )
-                                    : Image.asset(
-                                        image,
-                                        height: 7.h,
-                                      ),
-                                Positioned(
-                                  top: 5,
-                                  left: 5,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(5)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 12.0, vertical: 6),
-                                      child: text_widget(
-                                        name,
-                                        fontSize: 14.5.sp,
-                                        color: MyColors.primary,
-                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                  ),
+
+                                    /// RESTAURANT NAME (GLASS BADGE)
+                                    Positioned(
+                                      bottom: 12,
+                                      left: 12,
+                                      right: 12,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 14, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(0.9),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: text_widget(
+                                          name,
+                                          fontSize: 15.sp,
+                                          color: MyColors.primary,
+                                          fontWeight: FontWeight.w700,
+                                          maxline: 1,
+                                          // te: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         );
@@ -672,71 +708,45 @@ class _UserHomeState extends State<UserHome> {
                                           data['id'] ?? docs[index].id,
                                     ));
                               },
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: Stack(
-                                  children: [
-                                    /// IMAGE
-                                    image.toString().startsWith("http")
-                                        ? FancyShimmerImage(
-                                            imageUrl: image,
-                                            height: 17.h,
-                                            width: 75.w,
-                                            boxFit: BoxFit.cover,
-                                          )
-                                        : Image.asset(
-                                            image,
-                                            height: 17.h,
-                                            width: 75.w,
-                                            fit: BoxFit.cover,
-                                          ),
-
-                                    /// DARK GRADIENT (improves text visibility)
-                                    Positioned.fill(
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.bottomCenter,
-                                            end: Alignment.topCenter,
-                                            colors: [
-                                              Colors.black.withOpacity(0.45),
-                                              Colors.transparent,
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-
-                                    /// NAME TAG
-                                    Positioned(
-                                      top: 10,
-                                      left: 10,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 14, vertical: 6),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
+                              child: Stack(
+                                children: [
+                                  image.toString().startsWith("http")
+                                      ? ClipRRect(
                                           borderRadius:
-                                              BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black
-                                                  .withOpacity(0.12),
-                                              blurRadius: 6,
-                                              offset: const Offset(0, 3),
-                                            ),
-                                          ],
+                                              BorderRadius.circular(10),
+                                          child: FancyShimmerImage(
+                                            imageUrl: image,
+                                            height: 20.h,
+                                            width: 88.w,
+                                            boxFit: BoxFit.cover,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          image,
+                                          height: 7.h,
                                         ),
-                                        child: text_widget(
-                                          name,
-                                          fontSize: 14.sp,
-                                          fontWeight: FontWeight.w700,
-                                          color: MyColors.primary,
-                                        ),
+                                  Positioned(
+                                    bottom: 12,
+                                    left: 12,
+                                    right: 12,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 14, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withOpacity(0.9),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: text_widget(
+                                        name,
+                                        fontSize: 15.sp,
+                                        color: MyColors.primary,
+                                        fontWeight: FontWeight.w700,
+                                        maxline: 1,
+                                        // te: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -781,10 +791,10 @@ class _MealSelectorState extends State<MealSelector> {
   int selectedIndex = 0;
 
   final List<String> meals = [
-    'Lunch',
     'Breakfast',
+    'Lunch',
     'Dinner',
-    'Supper',
+    'Snack',
   ];
 
   @override

@@ -33,6 +33,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
             child: Image.asset(
               "assets/images/lbg.png",
               height: Get.height,
+              fit: BoxFit.cover,
               width: Get.width,
             ),
           ),
@@ -44,11 +45,11 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 2.h),
-                    Center(
-                      child:
-                          Image.asset("assets/images/logo.png", height: 12.h),
-                    ),
+                    SizedBox(height: 18.h),
+                    // Center(
+                    //   child:
+                    //       Image.asset("assets/images/logo.png", height: 12.h),
+                    // ),
                     SizedBox(height: 7.h),
                     Expanded(
                         child: SingleChildScrollView(

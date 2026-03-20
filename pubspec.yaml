@@ -44,6 +44,7 @@ dependencies:
   intl:   # ✅ Keep for DateFormat
   dropdown_button2: ^2.3.9
   smooth_page_indicator: ^1.2.1
+  url_launcher:
   roundcheckbox: ^2.0.5
   google_maps_flutter:
   flutter_dash:

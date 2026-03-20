@@ -137,6 +137,10 @@ class AuthController extends GetxController {
       EasyLoading.showInfo('Enter a valid email address');
       return;
     }
+    if (file == null) {
+      EasyLoading.showInfo('Please select a profile image');
+      return;
+    }
     // if (nameController.text.isEmpty) {
 
     if (!validatePassword(passwordController.text)) {

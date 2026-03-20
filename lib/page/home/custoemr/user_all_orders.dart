@@ -214,15 +214,15 @@ class _UserAllOrdersState extends State<UserAllOrders> {
                                             const Spacer(),
                                             Row(
                                               children: [
-                                                Image.asset(
-                                                  data["paymentMethod"]
-                                                          .toLowerCase()
-                                                          .contains("card")
-                                                      ? "assets/images/master.png"
-                                                      : "assets/images/cash.png",
-                                                  height: 2.h,
-                                                ),
-                                                SizedBox(width: 2.w),
+                                                // Image.asset(
+                                                //   data["paymentMethod"]
+                                                //           .toLowerCase()
+                                                //           .contains("card")
+                                                //       ? "assets/images/master.png"
+                                                //       : "assets/images/cash.png",
+                                                //   height: 2.h,
+                                                // ),
+                                                // SizedBox(width: 2.w),
                                                 text_widget(
                                                   "\$${data["total"].toStringAsFixed(2)}",
                                                   fontSize: 16.sp,

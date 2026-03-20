@@ -7,9 +7,7 @@ import 'package:foodapp/widgets/txt_field.dart';
 import 'package:foodapp/widgets/txt_widget.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:remixicon/remixicon.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:roundcheckbox/roundcheckbox.dart';
 
 class AddNewCard extends StatefulWidget {
   const AddNewCard({super.key});

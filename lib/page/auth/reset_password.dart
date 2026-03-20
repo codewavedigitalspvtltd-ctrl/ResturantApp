@@ -26,6 +26,7 @@ class _ResetPasswordState extends State<ResetPassword> {
               "assets/images/lbg.png",
               height: Get.height,
               width: Get.width,
+              fit: BoxFit.cover,
             ),
           ),
           Scaffold(
@@ -36,11 +37,11 @@ class _ResetPasswordState extends State<ResetPassword> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 2.h),
-                    Center(
-                      child:
-                          Image.asset("assets/images/logo.png", height: 12.h),
-                    ),
+                    SizedBox(height: 20.h),
+                    // Center(
+                    //   child:
+                    //       Image.asset("assets/images/logo.png", height: 12.h),
+                    // ),
                     SizedBox(height: 7.h),
                     Expanded(
                         child: SingleChildScrollView(

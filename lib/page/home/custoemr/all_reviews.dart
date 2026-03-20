@@ -5,15 +5,15 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 class ReviewsPage extends StatefulWidget {
-   ReviewsPage({super.key});
+  const ReviewsPage({super.key});
 
   @override
   State<ReviewsPage> createState() => _ReviewsPageState();
 }
 
 class _ReviewsPageState extends State<ReviewsPage> {
-   final TextEditingController _addressController = TextEditingController();
-  String _selectedDistance = '10 km';
+  final TextEditingController _addressController = TextEditingController();
+  final String _selectedDistance = '10 km';
   final List<String> _distances = ['5 km', '10 km', '20 km', '50 km'];
 
   @override
@@ -21,29 +21,28 @@ class _ReviewsPageState extends State<ReviewsPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: Padding(
-            padding:  EdgeInsets.only(left:17.0),
+          backgroundColor: Colors.white,
+          elevation: 0,
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 17.0),
             child: onPress(
-              ontap: (){
-                Get.back();
-              },
-              child: Image.asset("assets/icons/back.png",height: 6.h,)),
+                ontap: () {
+                  Get.back();
+                },
+                child: Image.asset(
+                  "assets/icons/back.png",
+                  height: 6.h,
+                )),
           ),
-        title:  Text(
-          "Reviews",
-          style: GoogleFonts.plusJakartaSans(
-            color: Colors.black,
-            fontSize: 19.6.sp,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        centerTitle: true,
-      ),
+          title: Text("Reviews",
+              style: GoogleFonts.plusJakartaSans(
+                  color: Colors.black,
+                  fontSize: 19.6.sp,
+                  fontWeight: FontWeight.w600)),
+          centerTitle: true),
       body: SingleChildScrollView(
         child: Padding(
-          padding:  EdgeInsets.symmetric(horizontal:22,vertical: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -56,12 +55,12 @@ class _ReviewsPageState extends State<ReviewsPage> {
                     height: 120,
                     width: 120,
                     decoration: BoxDecoration(
-                      color:  Color(0xffFF9228).withOpacity(0.10),
+                      color: const Color(0xffFF9228).withOpacity(0.10),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children:  [
+                      children: [
                         Text(
                           "4.9",
                           style: GoogleFonts.plusJakartaSans(
@@ -71,18 +70,20 @@ class _ReviewsPageState extends State<ReviewsPage> {
                         ),
                         Text(
                           "/ 5",
-                          style: GoogleFonts.plusJakartaSans(fontSize: 14, color: Colors.grey),
+                          style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14, color: Colors.grey),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
                           "750 reviews",
-                          style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.grey),
+                          style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12, color: Colors.grey),
                         ),
                       ],
                     ),
                   ),
-                   SizedBox(width: 16),
-        
+                  const SizedBox(width: 16),
+
                   // Rating bars
                   Expanded(
                     child: Column(
@@ -97,69 +98,71 @@ class _ReviewsPageState extends State<ReviewsPage> {
                   ),
                 ],
               ),
-               SizedBox(height: 24),
-        
+              const SizedBox(height: 24),
+
               // Review Card
-          ...List.generate(5, (index){
-            return     Padding(
-              padding: const EdgeInsets.only(bottom:10.0),
-              child: Card(
-                  elevation: 0,
-                  color: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: Color(0xffEEEEEE)),
-                  ),
-                  child: Padding(
-                    padding:  EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Profile Row
-                        Row(
-                          children: [
-                             CircleAvatar(
-                              radius: 22,
-                              backgroundImage: NetworkImage(
-                                "https://randomuser.me/api/portraits/men/32.jpg",
+              ...List.generate(5, (index) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10.0),
+                  child: Card(
+                    elevation: 0,
+                    color: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: const BorderSide(color: Color(0xffEEEEEE)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Profile Row
+                          Row(
+                            children: [
+                              const CircleAvatar(
+                                radius: 22,
+                                backgroundImage: NetworkImage(
+                                  "https://randomuser.me/api/portraits/men/32.jpg",
+                                ),
                               ),
-                            ),
-                             SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                 Text(
-                                  "Adams Gills",
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
+                              const SizedBox(width: 12),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "Adams Gills",
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                                Row(
-                                  children: List.generate(5, (index) {
-                                    return Icon(
-                                      index < 4 ? Icons.star : Icons.star,
-                                      color:index < 4 ? Colors.amber : Color(0xffCCCCCC),
-                                      size: 18,
-                                    );
-                                  }),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                         SizedBox(height: 12),
-                         Text(
-                          "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s...",
-                          style: GoogleFonts.plusJakartaSans(fontSize: 13, color: Colors.black87),
-                        ),
-                      ],
+                                  Row(
+                                    children: List.generate(5, (index) {
+                                      return Icon(
+                                        index < 4 ? Icons.star : Icons.star,
+                                        color: index < 4
+                                            ? Colors.amber
+                                            : const Color(0xffCCCCCC),
+                                        size: 18,
+                                      );
+                                    }),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s...",
+                            style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13, color: Colors.black87),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-            );
-          }),
-          
+                );
+              }),
             ],
           ),
         ),
@@ -170,7 +173,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
   // Helper for star rating bars
   Widget _buildRatingBar(int stars, int count) {
     return Padding(
-      padding:  EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Row(
@@ -183,7 +186,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
               ),
             ),
           ),
-           SizedBox(width: 8),
+          const SizedBox(width: 8),
           Expanded(
             child: LinearProgressIndicator(
               value: count / 500, // adjust based on max
@@ -193,10 +196,10 @@ class _ReviewsPageState extends State<ReviewsPage> {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-           SizedBox(width: 8),
+          const SizedBox(width: 8),
           Text(
             "$count",
-            style:  GoogleFonts.plusJakartaSans(fontSize: 12),
+            style: GoogleFonts.plusJakartaSans(fontSize: 12),
           ),
         ],
       ),

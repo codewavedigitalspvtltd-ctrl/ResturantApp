@@ -33,6 +33,7 @@ class _SignupPageState extends State<SignupPage> {
                       "assets/images/lbg.png",
                       height: Get.height,
                       width: Get.width,
+                      fit: BoxFit.cover,
                     ),
                   ),
                   Scaffold(
@@ -43,7 +44,7 @@ class _SignupPageState extends State<SignupPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SizedBox(height: 2.h),
+                            SizedBox(height: 20.h),
                             // Center(
                             //   child: Image.asset("assets/images/logo.png",
                             //       height: 12.h),
@@ -207,9 +208,14 @@ class _SignupPageState extends State<SignupPage> {
                                   Row(
                                     children: [
                                       Expanded(
-                                          child: Image.asset(
-                                              "assets/icons/gog.png",
-                                              height: 6.h)),
+                                          child: InkWell(
+                                        onTap: () {
+                                          controller.gmailLogin(context);
+                                        },
+                                        child: Image.asset(
+                                            "assets/icons/gog.png",
+                                            height: 6.h),
+                                      )),
                                       Expanded(
                                           child: Image.asset(
                                               "assets/icons/apple.png",

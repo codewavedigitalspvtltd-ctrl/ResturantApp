@@ -33,6 +33,7 @@ class _LoginPageState extends State<LoginPage> {
               "assets/images/lbg.png",
               height: Get.height,
               width: Get.width,
+              fit: BoxFit.cover,
             ),
           ),
           Scaffold(
@@ -43,11 +44,11 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 2.h),
-                    Center(
-                      child:
-                          Image.asset("assets/images/logo.png", height: 12.h),
-                    ),
+                    SizedBox(height: 20.h),
+                    // Center(
+                    //   child:
+                    //       Image.asset("assets/images/logo.png", height: 12.h),
+                    // ),
                     SizedBox(height: 7.h),
                     Expanded(
                         child: SingleChildScrollView(
@@ -135,8 +136,13 @@ class _LoginPageState extends State<LoginPage> {
                           Row(
                             children: [
                               Expanded(
-                                  child: Image.asset("assets/icons/gog.png",
-                                      height: 6.h)),
+                                  child: InkWell(
+                                onTap: () {
+                                  loginController.gmailLogin(context);
+                                },
+                                child: Image.asset("assets/icons/gog.png",
+                                    height: 6.h),
+                              )),
                               Expanded(
                                   child: Image.asset("assets/icons/apple.png",
                                       height: 6.h)),

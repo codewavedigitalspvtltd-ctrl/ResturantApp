@@ -1,8 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:foodapp/config/colors.dart';
+import 'package:foodapp/models/user.dart';
 import 'package:foodapp/page/home/custoemr/user_deals.dart';
 import 'package:foodapp/page/home/custoemr/user_fodd_Detail.dart';
+import 'package:foodapp/services/firestore.dart';
+import 'package:foodapp/services/global.dart';
 import 'package:foodapp/widgets/ontap.dart';
 import 'package:foodapp/widgets/txt_widget.dart';
 import 'package:get/get.dart';
@@ -134,13 +138,28 @@ class _UserRestaurantViewState extends State<UserRestaurantView> {
                         color: const Color(0xff9E9A9A),
                       ),
                       SizedBox(height: 1.6.h),
-                      text_widget(
-                        "See on map",
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xffB36618),
-                        decoration: TextDecoration.underline,
-                      ),
+                      InkWell(
+                          onTap: () async {
+                            UserModel? user =
+                                await Get.find<FirestoreServices>()
+                                    .getUser(data['id']);
+                            if (user != null && user.location != null) {
+                              openMap(
+                                user.location!.latitude,
+                                user.location!.longitude,
+                              );
+                            } else {
+                              EasyLoading.showInfo(
+                                  "Location not available for this restaurant");
+                            }
+                          },
+                          child: text_widget(
+                            "See on map",
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xffB36618),
+                            decoration: TextDecoration.underline,
+                          )),
                     ],
                   );
                 },

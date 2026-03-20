@@ -1,8 +1,9 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:foodapp/controllers/auth.dart';
 import 'package:foodapp/controllers/cart.dart';
 import 'package:foodapp/controllers/search.dart';
-import 'package:foodapp/firebase_options.dart';
 import 'package:foodapp/models/user.dart';
 import 'package:foodapp/page/home/custoemr/user_nav.dart';
 import 'package:foodapp/page/home/resturant/resturant_nav.dart';
@@ -12,10 +13,7 @@ import 'package:foodapp/services/firebase_storage.dart';
 import 'package:foodapp/services/firestore.dart';
 import 'package:foodapp/services/stripe.dart';
 import 'package:get/get.dart';
-
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 UserModel currentUser = UserModel();
 Future<void> onInit() async {
@@ -65,6 +63,29 @@ Future<void> onInit() async {
   );
 }
 
+// String kGoogleApiKey = GetPlatform.isAndroid
+//     ? "AIzaSyBuV7Q-c1yspAV4LpwKdUqssl4nCM0mSQs"
+//     : "AIzaSyDLRt7r36ovJdIhsn4GeUV267P_taJaWpY";
+
 String kGoogleApiKey = GetPlatform.isAndroid
     ? "AIzaSyBuV7Q-c1yspAV4LpwKdUqssl4nCM0mSQs"
     : "AIzaSyDLRt7r36ovJdIhsn4GeUV267P_taJaWpY";
+
+Future<void> openMap(double lat, double lng) async {
+  final Uri googleMapsUrl = Uri.parse(
+    "https://www.google.com/maps/search/?api=1&query=$lat,$lng",
+  );
+
+  try {
+    if (await canLaunchUrl(googleMapsUrl)) {
+      await launchUrl(
+        googleMapsUrl,
+        mode: LaunchMode.externalApplication,
+      );
+    } else {
+      EasyLoading.showError("Could not open maps");
+    }
+  } catch (e) {
+    EasyLoading.showError("Failed to open map");
+  }
+}
