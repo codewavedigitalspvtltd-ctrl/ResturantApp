@@ -3,19 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:foodapp/config/colors.dart';
 import 'package:foodapp/page/home/resturant/order_detail.dart';
 import 'package:foodapp/services/global.dart';
+import 'package:foodapp/services/order_flow.dart';
 import 'package:foodapp/widgets/custom_button.dart';
 import 'package:foodapp/widgets/ontap.dart';
 import 'package:foodapp/widgets/txt_widget.dart';
 import 'package:get/get.dart';
-import 'package:remixicon/remixicon.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../../widgets/txt_field.dart';
 
 class AllOrdersRes extends StatefulWidget {
-  const AllOrdersRes({
-    super.key,
-  });
+  const AllOrdersRes({super.key});
 
   @override
   State<AllOrdersRes> createState() => _AllOrdersResState();
@@ -23,31 +21,20 @@ class AllOrdersRes extends StatefulWidget {
 
 class _AllOrdersResState extends State<AllOrdersRes> {
   int selectedIndex = 0;
-  String searchQuery = "";
+  String searchQuery = '';
+  final TextEditingController searchController = TextEditingController();
 
-  /// 🔥 1. Firestore query for ongoing orders
-  Stream<QuerySnapshot> ongoingOrdersStream() {
+  Stream<QuerySnapshot<Map<String, dynamic>>> ordersStream() {
     return FirebaseFirestore.instance
-        .collection("k_orders")
-        // .where("restaurantId", isEqualTo: currentUser.id)
-        .where("status", whereIn: [
-      "pending",
-      "accepted",
-      "preparing",
-      "onTheWay",
-    ])
-        // .orderBy("createdAt", descending: true)
+        .collection('k_orders')
+        .where('restaurantId', isEqualTo: currentUser.id)
         .snapshots();
   }
 
-  /// 🔥 2. Firestore query for previous orders
-  Stream<QuerySnapshot> previousOrdersStream() {
-    return FirebaseFirestore.instance
-        .collection("k_orders")
-        .where("restaurantId", isEqualTo: currentUser.id)
-        .where("status", whereIn: ["delivered", "cancelled"])
-        .orderBy("createdAt", descending: true)
-        .snapshots();
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -63,11 +50,11 @@ class _AllOrdersResState extends State<AllOrdersRes> {
           padding: const EdgeInsets.only(left: 17),
           child: onPress(
             ontap: () => Get.back(),
-            child: Image.asset("assets/icons/back.png", height: 6.h),
+            child: Image.asset('assets/icons/back.png', height: 6.h),
           ),
         ),
         title: text_widget(
-          "Orders",
+          'Orders',
           fontSize: 19.6.sp,
           fontWeight: FontWeight.w600,
         ),
@@ -80,15 +67,11 @@ class _AllOrdersResState extends State<AllOrdersRes> {
           child: Column(
             children: [
               SizedBox(height: 2.h),
-
-              /// -------------------------
-              /// 🔥 Top Tabs
-              /// -------------------------
               Row(
                 children: [
                   Expanded(
                     child: gradientButton(
-                      "Ongoing",
+                      'Ongoing',
                       font: 15,
                       txtColor: const Color(0xffFFB823),
                       ontap: () => setState(() => selectedIndex = 0),
@@ -106,7 +89,7 @@ class _AllOrdersResState extends State<AllOrdersRes> {
                   SizedBox(width: 4.w),
                   Expanded(
                     child: gradientButton(
-                      "Previous",
+                      'Previous',
                       font: 15,
                       txtColor: const Color(0xffFFB823),
                       ontap: () => setState(() => selectedIndex = 1),
@@ -123,79 +106,67 @@ class _AllOrdersResState extends State<AllOrdersRes> {
                   ),
                 ],
               ),
-
-              /// -------------------------
-              /// 🔥 Search Bar (Previous Only)
-              /// -------------------------
               if (selectedIndex == 1) ...[
                 SizedBox(height: 3.h),
                 textFieldWithPrefixSuffuxIconAndHintText(
-                  "Search here...",
+                  'Search here...',
+                  controller: searchController,
                   fillColor: Colors.white,
                   isPrefix: true,
-                  prefixIcon: "assets/icons/s1.png",
+                  prefixIcon: 'assets/icons/s1.png',
                   mainTxtColor: Colors.black,
                   radius: 30,
                   padd: 16,
                   bColor: const Color(0xffE5E3E3),
                   hintColor: const Color(0xff868686),
-                  // ontap: (val) {
-                  //   setState(() => searchQuery = val.trim().toLowerCase());
-                  // },
+                  ontap: (value) {
+                    setState(() => searchQuery = value.trim().toLowerCase());
+                  },
                 ),
               ],
-
               SizedBox(height: 3.h),
-
-              /// -------------------------
-              /// 🔥 ORDER LIST
-              /// -------------------------
               Expanded(
-                child: StreamBuilder<QuerySnapshot>(
-                  stream: selectedIndex == 0
-                      ? ongoingOrdersStream()
-                      : previousOrdersStream(),
+                child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                  stream: ordersStream(),
                   builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return Center(
-                        child: Text(
-                          snapshot.error.toString(),
-                          style: const TextStyle(color: Colors.red),
-                        ),
-                      );
-                    }
-
-                    if (snapshot.connectionState == ConnectionState.waiting) {
+                    if (!snapshot.hasData) {
                       return const Center(child: CircularProgressIndicator());
                     }
 
-                    if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                      return Center(
-                        child: text_widget(
-                          "No orders found",
-                          fontSize: 17.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    var docs = [...snapshot.data!.docs]
+                      ..sort((a, b) {
+                        final aDate =
+                            (a.data()['createdAt'] as Timestamp?)?.toDate() ??
+                                DateTime.fromMillisecondsSinceEpoch(0);
+                        final bDate =
+                            (b.data()['createdAt'] as Timestamp?)?.toDate() ??
+                                DateTime.fromMillisecondsSinceEpoch(0);
+                        return bDate.compareTo(aDate);
+                      });
+
+                    docs = docs.where((doc) {
+                      final data = doc.data();
+                      final status = OrderFlowService.normalizedStatus(
+                        data['status'] ?? data['orderStatus'],
                       );
-                    }
+                      final matchesTab = selectedIndex == 0
+                          ? OrderFlowService.isOngoing(status)
+                          : !OrderFlowService.isOngoing(status);
+                      if (!matchesTab) return false;
 
-                    var docs = snapshot.data!.docs;
-
-                    /// FILTER SEARCH FOR PREVIOUS ORDERS
-                    if (selectedIndex == 1 && searchQuery.isNotEmpty) {
-                      docs = docs.where((d) {
-                        final orderId = d["orderId"].toString();
-                        final userName =
-                            d["userName"]?.toString().toLowerCase() ?? "";
-                        return orderId.contains(searchQuery) ||
-                            userName.contains(searchQuery);
-                      }).toList();
-                    }
+                      if (selectedIndex == 0 || searchQuery.isEmpty) return true;
+                      final orderId =
+                          (data['orderId'] ?? doc.id).toString().toLowerCase();
+                      final userName =
+                          (data['userName'] ?? '').toString().toLowerCase();
+                      return orderId.contains(searchQuery) ||
+                          userName.contains(searchQuery);
+                    }).toList();
 
                     if (docs.isEmpty) {
                       return Center(
                         child: text_widget(
-                          "No orders found",
+                          'No orders found',
                           fontSize: 17.sp,
                           fontWeight: FontWeight.w600,
                         ),
@@ -206,10 +177,145 @@ class _AllOrdersResState extends State<AllOrdersRes> {
                       itemCount: docs.length,
                       padding: EdgeInsets.zero,
                       itemBuilder: (_, index) {
-                        final order =
-                            docs[index].data() as Map<String, dynamic>;
+                        final doc = docs[index];
+                        final order = doc.data();
+                        final items =
+                            List<Map<String, dynamic>>.from(order['items'] ?? []);
+                        final firstItem =
+                            items.isNotEmpty ? items.first : <String, dynamic>{};
+                        final status = OrderFlowService.normalizedStatus(
+                          order['status'] ?? order['orderStatus'],
+                        );
 
-                        return _orderTile(order);
+                        return onPress(
+                          ontap: () {
+                            Get.to(OrderDetail(orderId: doc.id));
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.only(bottom: 2.h),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.1),
+                                    spreadRadius: 2,
+                                    blurRadius: 7,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Row(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: firstItem['imageUrl'] != null
+                                          ? Image.network(
+                                              firstItem['imageUrl'],
+                                              height: 10.h,
+                                              width: 10.h,
+                                              fit: BoxFit.cover,
+                                            )
+                                          : Image.asset(
+                                              'assets/icons/food1.png',
+                                              height: 10.h,
+                                              width: 10.h,
+                                              fit: BoxFit.cover,
+                                            ),
+                                    ),
+                                    SizedBox(width: 3.w),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              text_widget(
+                                                "#${order['orderId'] ?? doc.id}",
+                                                fontSize: 15.6.sp,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                              const Spacer(),
+                                              text_widget(
+                                                "\$${((order['total'] ?? 0) as num).toStringAsFixed(2)}",
+                                                fontSize: 16.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: MyColors.primary1,
+                                              ),
+                                            ],
+                                          ),
+                                          SizedBox(height: 1.2.h),
+                                          Row(
+                                            children: [
+                                              Image.asset(
+                                                'assets/icons/dp.png',
+                                                height: 2.h,
+                                              ),
+                                              SizedBox(width: 0.8.w),
+                                              Expanded(
+                                                child: text_widget(
+                                                  order['userName']?.toString() ??
+                                                      'Customer',
+                                                  fontSize: 13.sp,
+                                                  color:
+                                                      const Color(0xff929090),
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          SizedBox(height: 1.2.h),
+                                          Row(
+                                            children: [
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 10,
+                                                  vertical: 6,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: OrderFlowService
+                                                      .statusColor(status)
+                                                      .withOpacity(0.12),
+                                                  borderRadius:
+                                                      BorderRadius.circular(30),
+                                                ),
+                                                child: text_widget(
+                                                  OrderFlowService.statusLabel(
+                                                    status,
+                                                    isDelivery:
+                                                        order['isDelivery'] ??
+                                                            true,
+                                                  ),
+                                                  fontSize: 12.5.sp,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: OrderFlowService
+                                                      .statusColor(status),
+                                                ),
+                                              ),
+                                              const Spacer(),
+                                              text_widget(
+                                                OrderFlowService.timeAgo(
+                                                  order['createdAt'],
+                                                ),
+                                                fontSize: 13.3.sp,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
                       },
                     );
                   },
@@ -220,166 +326,5 @@ class _AllOrdersResState extends State<AllOrdersRes> {
         ),
       ),
     );
-  }
-
-  /// -------------------------
-  /// 🔥 ORDER TILE UI
-  /// -------------------------
-  Widget _orderTile(Map<String, dynamic> order) {
-    return onPress(
-      ontap: () {
-        Get.to(
-          OrderDetail(orderId: order["orderId"]),
-        );
-      },
-      child: Padding(
-        padding: EdgeInsets.only(bottom: 2.h),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                spreadRadius: 2,
-                blurRadius: 7,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Image.asset("assets/icons/salad.png", height: 10.h),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      /// -------------------------
-                      /// ORDER ID + PRICE / ETA
-                      /// -------------------------
-                      Row(
-                        children: [
-                          text_widget(
-                            "#${order["orderId"]}",
-                            fontSize: 15.6.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          const Spacer(),
-                          selectedIndex == 0
-                              ? Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/icons/time.png",
-                                      height: 2.h,
-                                    ),
-                                    SizedBox(width: 0.8.w),
-                                    text_widget(
-                                      "ETA ${order["eta"] ?? "10-15 mins"}",
-                                      fontSize: 13.7.sp,
-                                      color: const Color(0xff929090),
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ],
-                                )
-                              : text_widget(
-                                  "\$${order["totalPrice"]}",
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: MyColors.primary1,
-                                ),
-                        ],
-                      ),
-
-                      SizedBox(height: 1.2.h),
-
-                      /// -------------------------
-                      /// CUSTOMER NAME + PRICE
-                      /// -------------------------
-                      Row(
-                        children: [
-                          Image.asset("assets/icons/dp.png", height: 2.h),
-                          SizedBox(width: 0.8.w),
-                          text_widget(
-                            order["userName"] ?? "Unknown User",
-                            fontSize: 13.sp,
-                            color: const Color(0xff929090),
-                            fontWeight: FontWeight.w600,
-                          ),
-                          const Spacer(),
-                          selectedIndex == 1
-                              ? text_widget(
-                                  "\$${order["totalPrice"]}",
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: MyColors.primary1,
-                                )
-                              : const SizedBox(),
-                        ],
-                      ),
-
-                      SizedBox(height: 1.2.h),
-
-                      /// -------------------------
-                      /// STATUS OR ETA + TIME AGO
-                      /// -------------------------
-                      Row(
-                        children: [
-                          selectedIndex == 1
-                              ? text_widget(
-                                  order["status"].toString().toUpperCase(),
-                                  fontSize: 13.7.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: MyColors.primary,
-                                )
-                              : Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/icons/time.png",
-                                      height: 2.h,
-                                    ),
-                                    SizedBox(width: 0.8.w),
-                                    text_widget(
-                                      order["eta"] ?? "10-15 mins",
-                                      fontSize: 13.7.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xff929090),
-                                    ),
-                                  ],
-                                ),
-                          const Spacer(),
-                          text_widget(
-                            _timeAgo(order["createdAt"]),
-                            fontSize: 13.3.sp,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ],
-                      )
-                    ],
-                  ),
-                )
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// -------------------------
-  /// 🔥 Time Ago Formatter
-  /// -------------------------
-  String _timeAgo(Timestamp ts) {
-    final diff = DateTime.now().difference(ts.toDate());
-
-    if (diff.inMinutes < 60) {
-      return "${diff.inMinutes} min ago";
-    } else if (diff.inHours < 24) {
-      return "${diff.inHours} hrs ago";
-    } else {
-      return "${diff.inDays} days ago";
-    }
   }
 }

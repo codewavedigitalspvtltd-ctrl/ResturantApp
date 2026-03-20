@@ -8,6 +8,10 @@ class StripeServices {
   init() async {
     Stripe.publishableKey =
         'pk_test_51SZWbgBNNJVjBGoEvcD0yDsqTbskJOesBEvQrTMNznWsko4MHyjrFYHtLVXVdmfYRygJbS4WzICuhJnqHes6L2WB00AweV0QHx';
+    Stripe.merchantIdentifier = const String.fromEnvironment(
+      'STRIPE_MERCHANT_ID',
+      defaultValue: 'merchant.com.appcrew.snagameal',
+    );
     await Stripe.instance.applySettings();
   }
 
@@ -29,8 +33,16 @@ class StripeServices {
       await Stripe.instance.initPaymentSheet(
         paymentSheetParameters: SetupPaymentSheetParameters(
           paymentIntentClientSecret: response.data['paymentIntent'],
-          merchantDisplayName: 'Myra',
+          merchantDisplayName: 'Snag a Meal',
           customerId: response.data['customer'],
+          allowsDelayedPaymentMethods: true,
+          applePay: const PaymentSheetApplePay(
+            merchantCountryCode: 'US',
+          ),
+          googlePay: const PaymentSheetGooglePay(
+            merchantCountryCode: 'US',
+            testEnv: true,
+          ),
           appearance: PaymentSheetAppearance(
             colors: PaymentSheetAppearanceColors(
               placeholderText: Colors.black,

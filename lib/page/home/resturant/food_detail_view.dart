@@ -142,7 +142,11 @@ class _FoodDetailViewState extends State<FoodDetailView> {
                                   ),
                                   const Spacer(),
                                   onPress(
-                                    ontap: () => Get.to(() => ReviewsPage()),
+                                    ontap: () => Get.to(
+                                      () => ReviewsPage(
+                                        restaurantId: currentUser.id,
+                                      ),
+                                    ),
                                     child: text_widget(
                                       "See Review",
                                       fontSize: 13.sp,

@@ -3,7 +3,6 @@ import 'package:foodapp/config/colors.dart';
 import 'package:foodapp/widgets/ontap.dart';
 import 'package:foodapp/widgets/txt_widget.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 class UserOrderDetailView extends StatefulWidget {

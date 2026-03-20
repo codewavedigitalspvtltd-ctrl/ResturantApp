@@ -9,6 +9,8 @@ class FoodItemModel {
   final String time;
   final String description;
   final String restaurantId;
+  final String restaurantName;
+  final String restaurantPicture;
   final List<Map<String, dynamic>> choices; // name, price, image
 
   FoodItemModel({
@@ -20,6 +22,8 @@ class FoodItemModel {
     required this.time,
     required this.description,
     required this.restaurantId,
+    required this.restaurantName,
+    required this.restaurantPicture,
     required this.choices,
   });
 
@@ -33,6 +37,8 @@ class FoodItemModel {
       'time': time,
       'description': description,
       'restaurantId': restaurantId,
+      'restaurantName': restaurantName,
+      'restaurantPicture': restaurantPicture,
       'choices': choices,
       'createdAt': FieldValue.serverTimestamp(),
     };
@@ -48,6 +54,8 @@ class FoodItemModel {
       time: map['time'] ?? '',
       description: map['description'] ?? '',
       restaurantId: map['restaurantId'] ?? '',
+      restaurantName: map['restaurantName'] ?? '',
+      restaurantPicture: map['restaurantPicture'] ?? '',
       choices: List<Map<String, dynamic>>.from(map['choices'] ?? []),
     );
   }

@@ -23,7 +23,7 @@ class UserModel {
     email = json['email'] ?? '';
     profileImg = json['profileImg'] ?? '';
     phone = json['phone'] ?? '';
-    // address = json['address'] ?? "";
+    address = json['address'] ?? '';
     location = json['location'] ?? const GeoPoint(0.0, 0.0);
     loginType = json['loginType'] ?? '';
   }

@@ -16,6 +16,8 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 UserModel currentUser = UserModel();
+bool currentOrderIsDelivery = true;
+
 Future<void> onInit() async {
   // WidgetsFlutterBinding.ensureInitialized();
 

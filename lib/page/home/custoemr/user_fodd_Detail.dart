@@ -6,8 +6,6 @@ import 'package:foodapp/config/colors.dart';
 import 'package:foodapp/controllers/cart.dart';
 import 'package:foodapp/models/cart.dart';
 import 'package:foodapp/page/home/custoemr/all_reviews.dart';
-import 'package:foodapp/services/global.dart';
-import 'package:foodapp/services/stripe.dart';
 import 'package:foodapp/widgets/custom_button.dart';
 import 'package:foodapp/widgets/ontap.dart';
 import 'package:foodapp/widgets/txt_widget.dart';
@@ -155,7 +153,7 @@ class _UserFoodDetailViewState extends State<UserFoodDetailView> {
                             Image.asset("assets/icons/res1.png", height: 3.6.h),
                             SizedBox(width: 2.w),
                             text_widget(
-                              data['name'] ?? 'Restaurant Name',
+                              data['restaurantName'] ?? 'Restaurant',
                               fontSize: 14.5.sp,
                               fontWeight: FontWeight.w500,
                             ),
@@ -190,7 +188,12 @@ class _UserFoodDetailViewState extends State<UserFoodDetailView> {
                             ),
                             const Spacer(),
                             onPress(
-                              ontap: () => Get.to(() => ReviewsPage()),
+                              ontap: () => Get.to(
+                                () => ReviewsPage(
+                                  restaurantId:
+                                      data['restaurantId']?.toString(),
+                                ),
+                              ),
                               child: text_widget(
                                 "See Review",
                                 fontSize: 13.sp,
@@ -364,8 +367,22 @@ class _UserFoodDetailViewState extends State<UserFoodDetailView> {
                     ontap: () async {
                       final id =
                           DateTime.now().millisecondsSinceEpoch.toString();
+                      final restaurantId =
+                          data['restaurantId']?.toString() ?? '';
+                      String restaurantName =
+                          data['restaurantName']?.toString() ?? '';
 
-                      // Prepare selected addons from your UI
+                      if (restaurantId.isNotEmpty && restaurantName.isEmpty) {
+                        final restaurantDoc = await FirebaseFirestore.instance
+                            .collection('users')
+                            .doc(restaurantId)
+                            .get();
+                        final restaurantData =
+                            restaurantDoc.data() ?? <String, dynamic>{};
+                        restaurantName =
+                            restaurantData['name']?.toString() ?? 'Restaurant';
+                      }
+
                       List<Map<String, dynamic>> addons = [];
                       if (data['choices'] != null) {
                         for (var a in data['choices']) {
@@ -379,22 +396,37 @@ class _UserFoodDetailViewState extends State<UserFoodDetailView> {
                         }
                       }
 
-                      cartController.addToCart(
+                      final added = await cartController.addToCart(
                         CartItemModel(
                           id: id,
                           foodId: widget.foodId,
+                          restaurantId: restaurantId,
                           name: data["name"],
-                          restaurantName: data["name"],
+                          restaurantName: restaurantName,
                           imageUrl: data["imageUrl"],
-                          price: data["price"].toDouble(),
+                          time: data['time']?.toString() ?? '',
+                          description: data['description']?.toString() ?? '',
+                          price: (data["price"] as num).toDouble(),
                           selectedAddons: addons,
                           quantity: 1,
                           isDeal: data['isDeal'] ?? false,
                         ),
                       );
 
-                      Get.snackbar("Added", "${data['name']} added to cart",
-                          snackPosition: SnackPosition.BOTTOM);
+                      if (!added) {
+                        Get.snackbar(
+                          'Different restaurant',
+                          'Please finish or clear your current cart before adding items from another restaurant.',
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                        return;
+                      }
+
+                      Get.snackbar(
+                        "Added",
+                        "${data['name']} added to cart",
+                        snackPosition: SnackPosition.BOTTOM,
+                      );
                     },
                     width: 90,
                     height: 5.6,

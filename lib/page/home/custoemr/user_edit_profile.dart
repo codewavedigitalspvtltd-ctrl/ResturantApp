@@ -46,12 +46,14 @@ class _EditProfileUserState extends State<EditProfileUser> {
     name.text = currentUser.name;
     number.text = currentUser.phone;
     email.text = currentUser.email;
+    address.text = currentUser.address;
     super.initState();
   }
 
   TextEditingController name = TextEditingController();
   TextEditingController email = TextEditingController();
   TextEditingController number = TextEditingController();
+  TextEditingController address = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -166,27 +168,41 @@ class _EditProfileUserState extends State<EditProfileUser> {
                 hintColor: const Color(0xff868686),
                 pColor: MyColors.primary1,
               ),
+              SizedBox(height: 2.h),
+              textFieldWithPrefixSuffuxIconAndHintText(
+                'Address'.tr,
+                controller: address,
+                line: 3,
+                fillColor: Colors.white,
+                mainTxtColor: Colors.black,
+                radius: 12,
+                padd: 16,
+                bColor: const Color(0xffE6E6E6),
+                hintColor: const Color(0xff868686),
+                pColor: MyColors.primary1,
+              ),
               SizedBox(height: 12.h),
               gradientButton(
                 "Save",
                 font: 15,
                 txtColor: MyColors.white,
                 ontap: () async {
-                  if (name.text.isNotEmpty && number.text.isNotEmpty) {
+                  if (name.text.isNotEmpty &&
+                      number.text.isNotEmpty &&
+                      address.text.isNotEmpty) {
+                    currentUser.name = name.text.trim();
+                    currentUser.phone = number.text.trim();
+                    currentUser.address = address.text.trim();
+
                     if (file != null) {
                       currentUser.profileImg =
                           await Get.find<FireStorageServices>()
                               .uploadPic('post', file!);
-                      currentUser.name = name.text;
-                      currentUser.phone = number.text;
-                      await Get.find<FirestoreServices>()
-                          .updateUser(currentUser);
-                      EasyLoading.showSuccess('Saved Successfully');
-                    } else {
-                      await Get.find<FirestoreServices>()
-                          .updateUser(currentUser);
-                      EasyLoading.showSuccess('Saved Successfully');
                     }
+
+                    await Get.find<FirestoreServices>()
+                        .updateUser(currentUser);
+                    EasyLoading.showSuccess('Saved Successfully');
                   } else {
                     EasyLoading.showInfo('Please submit all the fields');
                   }

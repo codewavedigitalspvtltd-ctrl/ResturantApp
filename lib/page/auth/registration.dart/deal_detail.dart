@@ -189,19 +189,31 @@ class _DealDetailViewState extends State<DealDetailView> {
                       final id =
                           DateTime.now().millisecondsSinceEpoch.toString();
 
-                      await cartController.addToCart(
+                      final added = await cartController.addToCart(
                         CartItemModel(
                           id: id,
                           foodId: widget.dealId,
+                          restaurantId: data['restaurantId'] ?? '',
                           name: data['name'],
                           restaurantName: data['restaurantName'],
                           imageUrl: data['imageUrl'],
+                          time: data['time'] ?? '',
+                          description: data['description'] ?? '',
                           price: (data['price'] as num).toDouble(),
                           selectedAddons: [], // ❌ Deals have no addons
                           quantity: 1,
                           isDeal: true, // ✅ IMPORTANT
                         ),
                       );
+
+                      if (!added) {
+                        Get.snackbar(
+                          'Different restaurant',
+                          'Please finish or clear your current cart before adding items from another restaurant.',
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                        return;
+                      }
 
                       Get.snackbar(
                         "Added",

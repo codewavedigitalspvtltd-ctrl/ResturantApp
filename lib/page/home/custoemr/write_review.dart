@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:foodapp/config/colors.dart';
+import 'package:foodapp/services/order_flow.dart';
 import 'package:foodapp/widgets/custom_button.dart';
 import 'package:foodapp/widgets/ontap.dart';
 import 'package:get/get.dart';
@@ -11,12 +12,14 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 class WriteReviewsPage extends StatefulWidget {
   final String orderId;
   final String restaurantId;
+  final String restaurantName;
   final String userId; // current user
 
   const WriteReviewsPage({
     super.key,
     required this.orderId,
     required this.restaurantId,
+    required this.restaurantName,
     required this.userId,
   });
 
@@ -66,6 +69,16 @@ class _WriteReviewsPageState extends State<WriteReviewsPage> {
           .collection("k_orders")
           .doc(widget.orderId)
           .update({"isReviewed": true});
+
+      await OrderFlowService.createNotification(
+        recipientUserId: widget.restaurantId,
+        title: "New review received",
+        body: "A customer reviewed ${widget.restaurantName.isEmpty ? 'your restaurant' : widget.restaurantName}.",
+        type: "review",
+        orderId: widget.orderId,
+        restaurantId: widget.restaurantId,
+        reviewId: reviewId,
+      );
 
       setState(() => loading = false);
 

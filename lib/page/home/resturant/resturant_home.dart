@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:foodapp/config/colors.dart';
 import 'package:foodapp/page/home/custoemr/notification_page.dart';
 import 'package:foodapp/page/home/resturant/all_deals.dart';
-import 'package:foodapp/page/home/resturant/food_detail_view.dart';
 import 'package:foodapp/page/home/resturant/order_detail.dart';
 import 'package:foodapp/page/home/resturant/resturant_nav.dart';
 import 'package:foodapp/page/home/resturant/resturant_view.dart';
 import 'package:foodapp/services/global.dart';
+import 'package:foodapp/services/order_flow.dart';
 import 'package:foodapp/widgets/ontap.dart';
 import 'package:foodapp/widgets/txt_field.dart';
 import 'package:foodapp/widgets/txt_widget.dart';
@@ -59,7 +59,10 @@ class _RestaurantHomeState extends State<RestaurantHome> {
                 color: MyColors.primary1,
               ),
               SizedBox(height: 0.5.h),
-              text_widget("4102  Pretty View Lane ",
+              text_widget(
+                  currentUser.address.isEmpty
+                      ? 'No address set'
+                      : currentUser.address,
                   fontSize: 13.sp,
                   color: const Color(0xffBFBFBF),
                   fontWeight: FontWeight.w600),
@@ -240,20 +243,34 @@ class _RestaurantHomeState extends State<RestaurantHome> {
                 // pColor: MyColors.primary1,
               ),
               SizedBox(height: 3.h),
-              StreamBuilder(
+              StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: FirebaseFirestore.instance
                     .collection("k_orders")
                     .where("restaurantId", isEqualTo: currentUser.id)
-                    .where("orderStatus",
-                        isEqualTo: "pending") // Only New Orders
-                    // .orderBy("createdAt", descending: true)
                     .snapshots(),
                 builder: (context, snapshot) {
                   if (!snapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
                   }
 
-                  if (snapshot.data!.docs.isEmpty) {
+                  final pendingDocs = snapshot.data!.docs.where((doc) {
+                    final data = doc.data();
+                    final status = OrderFlowService.normalizedStatus(
+                      data["status"] ?? data["orderStatus"],
+                    );
+                    return status == "pending";
+                  }).toList()
+                    ..sort((a, b) {
+                      final aDate =
+                          (a.data()["createdAt"] as Timestamp?)?.toDate() ??
+                              DateTime.fromMillisecondsSinceEpoch(0);
+                      final bDate =
+                          (b.data()["createdAt"] as Timestamp?)?.toDate() ??
+                              DateTime.fromMillisecondsSinceEpoch(0);
+                      return bDate.compareTo(aDate);
+                    });
+
+                  if (pendingDocs.isEmpty) {
                     return Padding(
                       padding: EdgeInsets.only(top: 2.h),
                       child: text_widget(
@@ -266,20 +283,25 @@ class _RestaurantHomeState extends State<RestaurantHome> {
                   }
 
                   return Column(
-                    children: snapshot.data!.docs.map((doc) {
+                    children: pendingDocs.map((doc) {
                       final order = doc.data();
                       final orderId = doc.id;
+                      final items =
+                          List<Map<String, dynamic>>.from(order["items"] ?? []);
+                      final firstItem =
+                          items.isNotEmpty ? items.first : <String, dynamic>{};
 
-                      final paymentIcon = order["paymentMethod"] == "online"
-                          ? "assets/icons/online.png"
-                          : "assets/icons/pcash.png";
+                      final paymentIcon =
+                          (order["paymentMethod"] ?? "").toString().contains(
+                                    "cash",
+                                  )
+                              ? "assets/icons/pcash.png"
+                              : "assets/icons/online.png";
 
-                      final total = order["total"].toStringAsFixed(2);
+                      final total =
+                          ((order["total"] ?? 0) as num).toStringAsFixed(2);
 
-                      // Time ago
-                      final createdAt = order["createdAt"].toDate();
-                      final minutesAgo =
-                          DateTime.now().difference(createdAt).inMinutes;
+                      final createdAt = order["createdAt"];
 
                       return onPress(
                         ontap: () {
@@ -306,9 +328,21 @@ class _RestaurantHomeState extends State<RestaurantHome> {
                               padding: const EdgeInsets.all(14.0),
                               child: Row(
                                 children: [
-                                  Image.asset(
-                                    "assets/icons/salad.png",
-                                    height: 10.h,
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: firstItem["imageUrl"] != null
+                                        ? Image.network(
+                                            firstItem["imageUrl"],
+                                            height: 10.h,
+                                            width: 10.h,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Image.asset(
+                                            "assets/icons/food1.png",
+                                            height: 10.h,
+                                            width: 10.h,
+                                            fit: BoxFit.cover,
+                                          ),
                                   ),
                                   SizedBox(width: 3.w),
 
@@ -322,7 +356,7 @@ class _RestaurantHomeState extends State<RestaurantHome> {
                                         Row(
                                           children: [
                                             text_widget(
-                                              "#$orderId",
+                                              "#${order["orderId"] ?? orderId}",
                                               fontSize: 15.6.sp,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -346,8 +380,7 @@ class _RestaurantHomeState extends State<RestaurantHome> {
                                             ),
                                             SizedBox(width: 0.8.w),
                                             text_widget(
-                                              order["customerName"] ??
-                                                  "Customer",
+                                              order["userName"] ?? "Customer",
                                               fontSize: 13.sp,
                                               fontWeight: FontWeight.w600,
                                               color: const Color(0xff929090),
@@ -368,14 +401,16 @@ class _RestaurantHomeState extends State<RestaurantHome> {
                                             ),
                                             SizedBox(width: 0.8.w),
                                             text_widget(
-                                              "10–15 mins",
+                                              OrderFlowService.fulfillmentLabel(
+                                                order["isDelivery"] ?? true,
+                                              ),
                                               fontSize: 13.7.sp,
                                               fontWeight: FontWeight.w600,
                                               color: const Color(0xff929090),
                                             ),
                                             const Spacer(),
                                             text_widget(
-                                              "Order $minutesAgo min ago",
+                                              "Order ${OrderFlowService.timeAgo(createdAt)}",
                                               fontSize: 13.3.sp,
                                               fontWeight: FontWeight.w400,
                                             ),

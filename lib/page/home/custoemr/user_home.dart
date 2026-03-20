@@ -49,7 +49,7 @@ class _UserHomeState extends State<UserHome> {
     });
   }
 
-  bool isDelivery = true;
+  bool isDelivery = currentOrderIsDelivery;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -260,7 +260,7 @@ class _UserHomeState extends State<UserHome> {
             // SizedBox(width: 2.w),
 
             LiteRollingSwitch(
-              value: true,
+              value: !isDelivery,
               width: 130,
               textSize: 14.sp,
               textOn: 'Pickup',
@@ -273,7 +273,10 @@ class _UserHomeState extends State<UserHome> {
               iconOff: Icons.delivery_dining,
               animationDuration: const Duration(milliseconds: 300),
               onChanged: (bool state) {
-                print('turned ${(state) ? 'on' : 'off'}');
+                setState(() {
+                  isDelivery = !state;
+                  currentOrderIsDelivery = !state;
+                });
               },
               onDoubleTap: () {},
               onSwipe: () {},

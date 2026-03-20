@@ -137,6 +137,8 @@ class _AddItemState extends State<AddItem> {
         time: timeCtrl.text.trim(),
         description: descCtrl.text.trim(),
         restaurantId: currentUser.id,
+        restaurantName: currentUser.name,
+        restaurantPicture: currentUser.profileImg,
         choices: uploadedChoices,
       );
 

@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:foodapp/config/colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-
-
-void showAddNoteDialog(BuildContext context) {
+Future<String?> showAddNoteDialog(BuildContext context, {String? initialValue}) {
   final TextEditingController noteController = TextEditingController();
+  noteController.text = initialValue ?? "";
 
-  showDialog(
+  return showDialog<String>(
     context: context,
     barrierDismissible: true, // close when tapping outside
     
