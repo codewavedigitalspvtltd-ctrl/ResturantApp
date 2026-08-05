@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:foodapp/config/colors.dart';
+import 'package:foodapp/services/global.dart';
 import 'package:foodapp/services/order_flow.dart';
 import 'package:foodapp/widgets/custom_button.dart';
 import 'package:foodapp/widgets/ontap.dart';
@@ -48,6 +49,7 @@ class _WriteReviewsPageState extends State<WriteReviewsPage> {
       "orderId": widget.orderId,
       "restaurantId": widget.restaurantId,
       "userId": widget.userId,
+      "userName": currentUser.name,
       "rating": _rating,
       "reviewText": _controller.text.trim(),
       "createdAt": DateTime.now(),

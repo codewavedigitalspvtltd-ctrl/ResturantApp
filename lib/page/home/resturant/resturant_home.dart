@@ -1,14 +1,19 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fancy_shimmer_image/fancy_shimmer_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:foodapp/config/colors.dart';
+import 'package:foodapp/models/user.dart';
 import 'package:foodapp/page/home/custoemr/notification_page.dart';
 import 'package:foodapp/page/home/resturant/all_deals.dart';
 import 'package:foodapp/page/home/resturant/order_detail.dart';
 import 'package:foodapp/page/home/resturant/resturant_nav.dart';
 import 'package:foodapp/page/home/resturant/resturant_view.dart';
+import 'package:foodapp/services/firestore.dart';
 import 'package:foodapp/services/global.dart';
 import 'package:foodapp/services/order_flow.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:place_picker_google/place_picker_google.dart';
 import 'package:foodapp/widgets/ontap.dart';
 import 'package:foodapp/widgets/txt_field.dart';
 import 'package:foodapp/widgets/txt_widget.dart';
@@ -23,6 +28,136 @@ class RestaurantHome extends StatefulWidget {
 }
 
 class _RestaurantHomeState extends State<RestaurantHome> {
+  GeoPoint? points;
+  LatLng? currentLatLng;
+
+  Future<void> _pickLocation() async {
+    final result = await showDialog<LocationResult?>(
+      useSafeArea: false,
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.white,
+      builder: (context) => SafeArea(
+        child: Column(
+          children: [
+            SizedBox(height: 1.4.h),
+            Row(
+              children: [
+                SizedBox(width: 2.w),
+                onPress(
+                  ontap: () => Navigator.pop(context),
+                  child: const Icon(Icons.arrow_back, color: Colors.black),
+                ),
+                const Spacer(),
+                Center(
+                  child: text_widget(
+                    'Set your location'.tr,
+                    color: MyColors.black,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Spacer(),
+                const Icon(
+                  Icons.close,
+                  color: Colors.transparent,
+                ),
+                SizedBox(width: 2.w),
+              ],
+            ),
+            SizedBox(height: 2.h),
+            SizedBox(
+              height: 80.h,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    bottom: 20.h,
+                    child: PlacePicker(
+                      initialLocation: currentLatLng ??
+                          (currentUser.location != null
+                              ? LatLng(
+                                  currentUser.location!.latitude,
+                                  currentUser.location!.longitude,
+                                )
+                              : null),
+                      selectedPlaceWidgetBuilder:
+                          (context, state, selectedPlace) {
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(height: 4.h),
+                            if (selectedPlace != null)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16.0,
+                                  vertical: 8.0,
+                                ),
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pop(selectedPlace);
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    foregroundColor: MyColors.primary1,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8.0,
+                                      horizontal: 30.0,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8.0),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Confirm Location'.tr,
+                                    style: TextStyle(
+                                      fontSize: 15.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: MyColors.primary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                      onPlacePicked: (value) {
+                        Navigator.of(context).pop(value);
+                      },
+                      enableNearbyPlaces: false,
+                      apiKey: kGoogleApiKey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (result == null) return;
+
+    EasyLoading.show();
+    final loc = result.formattedAddress as String;
+    points = GeoPoint(result.latLng!.latitude, result.latLng!.longitude);
+
+    if (points != null) {
+      currentUser.location = GeoPoint(
+        result.latLng!.latitude,
+        result.latLng!.longitude,
+      );
+      currentUser.address = loc;
+
+      await Get.find<FirestoreServices>().updateUser(currentUser);
+      currentUser =
+          await Get.find<FirestoreServices>().getUser(currentUser.id) ??
+              UserModel();
+      setState(() {});
+    }
+
+    EasyLoading.dismiss();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -59,13 +194,30 @@ class _RestaurantHomeState extends State<RestaurantHome> {
                 color: MyColors.primary1,
               ),
               SizedBox(height: 0.5.h),
-              text_widget(
-                  currentUser.address.isEmpty
-                      ? 'No address set'
-                      : currentUser.address,
-                  fontSize: 13.sp,
-                  color: const Color(0xffBFBFBF),
-                  fontWeight: FontWeight.w600),
+              onPress(
+                ontap: _pickLocation,
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: text_widget(
+                        currentUser.address.isEmpty
+                            ? 'No address set'
+                            : currentUser.address,
+                        fontSize: 13.sp,
+                        color: const Color(0xffBFBFBF),
+                        fontWeight: FontWeight.w600,
+                        maxline: 1,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 16,
+                      color: Color(0xffBFBFBF),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
           centerTitle: false,
@@ -401,9 +553,9 @@ class _RestaurantHomeState extends State<RestaurantHome> {
                                             ),
                                             SizedBox(width: 0.8.w),
                                             text_widget(
-                                              OrderFlowService.fulfillmentLabel(
-                                                order["isDelivery"] ?? true,
-                                              ),
+                                              'Type: ${OrderFlowService.fulfillmentLabel(
+                                                OrderFlowService.resolveIsDelivery(order),
+                                              )}',
                                               fontSize: 13.7.sp,
                                               fontWeight: FontWeight.w600,
                                               color: const Color(0xff929090),

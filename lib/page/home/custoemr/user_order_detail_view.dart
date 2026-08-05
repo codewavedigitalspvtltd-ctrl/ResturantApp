@@ -6,8 +6,9 @@ import 'package:get/get.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 class UserOrderDetailView extends StatefulWidget {
-  final Map<String, dynamic> item;   // 👈 receives REAL order item from previous page
-  final DateTime? orderTime;         // optional
+  final Map<String, dynamic>
+      item; // 👈 receives REAL order item from previous page
+  final DateTime? orderTime; // optional
   final bool isReview;
 
   const UserOrderDetailView({
@@ -66,7 +67,6 @@ class _UserOrderDetailViewState extends State<UserOrderDetailView> {
         ),
         centerTitle: true,
       ),
-
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -170,7 +170,6 @@ class _UserOrderDetailViewState extends State<UserOrderDetailView> {
                     fontSize: 17.sp,
                   ),
                   SizedBox(height: 2.h),
-
                   ...addons.map((addon) {
                     return Padding(
                       padding: EdgeInsets.only(bottom: 2.h),
@@ -192,7 +191,7 @@ class _UserOrderDetailViewState extends State<UserOrderDetailView> {
                         ],
                       ),
                     );
-                  }).toList(),
+                  }),
                 ],
 
                 SizedBox(height: 2.h),

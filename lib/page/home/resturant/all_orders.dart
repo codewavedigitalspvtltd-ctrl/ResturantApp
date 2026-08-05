@@ -186,6 +186,8 @@ class _AllOrdersResState extends State<AllOrdersRes> {
                         final status = OrderFlowService.normalizedStatus(
                           order['status'] ?? order['orderStatus'],
                         );
+                        final isDelivery =
+                            OrderFlowService.resolveIsDelivery(order);
 
                         return onPress(
                           ontap: () {
@@ -287,15 +289,23 @@ class _AllOrdersResState extends State<AllOrdersRes> {
                                                 child: text_widget(
                                                   OrderFlowService.statusLabel(
                                                     status,
-                                                    isDelivery:
-                                                        order['isDelivery'] ??
-                                                            true,
+                                                    isDelivery: isDelivery,
                                                   ),
                                                   fontSize: 12.5.sp,
                                                   fontWeight: FontWeight.w600,
                                                   color: OrderFlowService
                                                       .statusColor(status),
                                                 ),
+                                              ),
+                                              SizedBox(width: 2.w),
+                                              text_widget(
+                                                OrderFlowService
+                                                    .fulfillmentLabel(
+                                                  isDelivery,
+                                                ),
+                                                fontSize: 12.5.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: const Color(0xff929090),
                                               ),
                                               const Spacer(),
                                               text_widget(

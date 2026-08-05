@@ -180,6 +180,10 @@ class ReviewsPage extends StatelessWidget {
                     final data = doc.data();
                     final rating = ((data['rating'] ?? 0) as num).round();
                     final reviewText = data['reviewText']?.toString() ?? '';
+                    final reviewerName =
+                        data['userName']?.toString().trim().isNotEmpty == true
+                            ? data['userName'].toString()
+                            : 'Customer';
 
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10.0),
@@ -207,7 +211,7 @@ class ReviewsPage extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Customer',
+                                        reviewerName,
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,

@@ -57,7 +57,8 @@ class _LoginPageState extends State<LoginPage> {
                         children: [
                           Row(
                             children: [
-                              text_widget("Welcome back!",
+                              text_widget(
+                                  "Welcome back!",
                                   fontSize: 21.sp,
                                   fontWeight: FontWeight.w700,
                                   isItalic: true),

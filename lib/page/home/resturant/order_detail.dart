@@ -21,9 +21,10 @@ class OrderDetail extends StatelessWidget {
     BuildContext context,
     Map<String, dynamic> order,
   ) async {
+    final isDelivery = OrderFlowService.resolveIsDelivery(order);
     final nextStatus = OrderFlowService.nextPrimaryStatus(
       order['status'] ?? order['orderStatus'],
-      isDelivery: order['isDelivery'] ?? true,
+      isDelivery: isDelivery,
     );
 
     if (nextStatus == null) return;
@@ -65,7 +66,7 @@ class OrderDetail extends StatelessWidget {
         final status = OrderFlowService.normalizedStatus(
           order['status'] ?? order['orderStatus'],
         );
-        final isDelivery = order['isDelivery'] ?? true;
+        final isDelivery = OrderFlowService.resolveIsDelivery(order);
         final isTerminal = OrderFlowService.isTerminalStatus(status);
 
         return Scaffold(

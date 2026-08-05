@@ -1,9 +1,9 @@
 import 'package:fancy_shimmer_image/fancy_shimmer_image.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:foodapp/config/colors.dart';
 import 'package:foodapp/page/auth/choose_user.dart';
-import 'package:foodapp/page/auth/login_page.dart';
-import 'package:foodapp/page/auth/registration.dart/add_item.dart';
+import 'package:foodapp/page/home/custoemr/all_reviews.dart';
 import 'package:foodapp/page/home/custoemr/contact_us.dart';
 import 'package:foodapp/page/home/custoemr/policy_page.dart';
 import 'package:foodapp/page/home/custoemr/user_change_password.dart';
@@ -15,7 +15,6 @@ import 'package:foodapp/services/global.dart';
 import 'package:foodapp/widgets/custom_button.dart';
 import 'package:foodapp/widgets/language.dart';
 import 'package:foodapp/widgets/ontap.dart';
-import 'package:foodapp/widgets/txt_field.dart';
 import 'package:foodapp/widgets/txt_widget.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
@@ -98,41 +97,63 @@ class _ProfilePageResState extends State<ProfilePageRes> {
                   Positioned.fill(
                     child: Align(
                       alignment: Alignment.topRight,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12.0),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(100),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5.0),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Remix.star_fill,
-                                  color: const Color(0xffFFC529),
-                                  size: 1.6.h,
+                      child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                        stream: FirebaseFirestore.instance
+                            .collection('reviews')
+                            .where('restaurantId', isEqualTo: currentUser.id)
+                            .snapshots(),
+                        builder: (context, snapshot) {
+                          final docs = snapshot.data?.docs ?? [];
+                          final ratings = docs
+                              .map((doc) =>
+                                  ((doc.data()['rating'] ?? 0) as num)
+                                      .toDouble())
+                              .toList();
+                          final average = ratings.isEmpty
+                              ? 0.0
+                              : ratings.reduce((a, b) => a + b) /
+                                  ratings.length;
+                          final countText = docs.isEmpty
+                              ? '(0)'
+                              : '(${docs.length})';
+
+                          return Padding(
+                            padding: const EdgeInsets.all(12.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(100),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Remix.star_fill,
+                                      color: const Color(0xffFFC529),
+                                      size: 1.6.h,
+                                    ),
+                                    SizedBox(width: 1.w),
+                                    text_widget(
+                                      average.toStringAsFixed(1),
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12.6.sp,
+                                    ),
+                                    SizedBox(width: 1.w),
+                                    text_widget(
+                                      countText,
+                                      color: const Color(0xff929090),
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 12.4.sp,
+                                    ),
+                                  ],
                                 ),
-                                SizedBox(width: 1.w),
-                                text_widget(
-                                  "4.5",
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12.6.sp,
-                                ),
-                                SizedBox(width: 1.w),
-                                text_widget(
-                                  "(30+)",
-                                  color: const Color(0xff929090),
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12.4.sp,
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -200,6 +221,43 @@ class _ProfilePageResState extends State<ProfilePageRes> {
                       SizedBox(width: 4.w),
                       text_widget(
                         "Revenue",
+                        color: Colors.black,
+                        fontSize: 14.5.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 2.h),
+              onPress(
+                ontap: () {
+                  Get.to(
+                    () => ReviewsPage(
+                      restaurantId: currentUser.id,
+                    ),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22.0,
+                    vertical: 18.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: const Color(0xffEFEFEF)),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Remix.star_smile_fill,
+                        color: MyColors.primary1,
+                        size: 2.6.h,
+                      ),
+                      SizedBox(width: 4.w),
+                      text_widget(
+                        "Reviews",
                         color: Colors.black,
                         fontSize: 14.5.sp,
                         fontWeight: FontWeight.w500,

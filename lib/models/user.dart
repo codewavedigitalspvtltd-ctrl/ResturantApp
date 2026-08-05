@@ -8,7 +8,7 @@ class UserModel {
   String coverImg = '';
   String initialPassword = '';
   String loginType = '';
-  String userType = ''; //customer or restaurant
+  String userType = ''; //customer, restaurant, or rider
   String phone = '';
   String address = '';
   GeoPoint? location;

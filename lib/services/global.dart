@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:foodapp/controllers/auth.dart';
 import 'package:foodapp/controllers/cart.dart';
+import 'package:foodapp/controllers/rider_demo.dart';
 import 'package:foodapp/controllers/search.dart';
 import 'package:foodapp/models/user.dart';
 import 'package:foodapp/page/home/custoemr/user_nav.dart';
@@ -43,6 +44,7 @@ Future<void> onInit() async {
   Get.find<StripeServices>().init();
   Get.put(CartController());
   Get.put(SearchFilterController());
+  Get.put(RiderDemoController());
   FirestoreApi.init();
 
   await Get.find<AuthServices>().checkUser();
@@ -51,7 +53,6 @@ Future<void> onInit() async {
     currentUser =
         (await Get.find<FirestoreServices>().getUser(currentUser.id)) ??
             UserModel();
-    print(currentUser.id);
   }
 
   // UI config

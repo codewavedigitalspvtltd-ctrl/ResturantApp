@@ -34,7 +34,7 @@ class AuthServices {
           currentUser.email = googleSignInAccount.email;
           currentUser.profileImg = googleSignInAccount.photoUrl ?? "";
           currentUser.id = user.uid;
-          currentUser.userType = userType == 1 ? "customer" : "restaurant";
+          currentUser.userType = _mapUserType();
           // Check if user exists in Firestore
           final userDoc = await Get.find<FirestoreServices>()
               .getUser(user.uid); // Add a method to check the user profile
@@ -49,7 +49,6 @@ class AuthServices {
         return false; // User canceled the sign-in
       }
     } catch (e) {
-      print("Error during Google Login: $e");
       return false;
     }
   }
@@ -102,8 +101,14 @@ class AuthServices {
     try {
       await _auth.signOut();
     } catch (e) {
-      print(e);
+      // Ignore sign-out cleanup failures and still clear local user state.
     }
     currentUser = UserModel();
+  }
+
+  String _mapUserType() {
+    if (userType == 0) return "customer";
+    if (userType == 1) return "restaurant";
+    return "customer";
   }
 }

@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
-import 'package:foodapp/config/colors.dart';
 import 'package:foodapp/models/user.dart';
 import 'package:foodapp/page/home/custoemr/user_nav.dart';
 import 'package:foodapp/page/home/resturant/resturant_nav.dart';
@@ -104,16 +103,12 @@ class AuthController extends GetxController {
           await Get.find<FirestoreServices>().getUser(currentUser.id);
 
       if (user == null) {
-        currentUser.userType == "customer"
-            ? Get.offAll(const BottomNavUser())
-            : Get.offAll(const BottomNavRes());
+        _routeByUserType(currentUser.userType);
 
         update();
       } else {
         currentUser = user;
-        currentUser.userType == "customer"
-            ? Get.offAll(const BottomNavUser())
-            : Get.offAll(const BottomNavRes());
+        _routeByUserType(currentUser.userType);
 
         update();
       }
@@ -165,15 +160,12 @@ class AuthController extends GetxController {
           await Get.find<FirestoreServices>().getUser(currentUser.id) ??
               UserModel();
 
-      userType == 0
-          ? Get.offAll(const BottomNavUser())
-          : Get.offAll(const BottomNavRes());
+      _routeByUserType(currentUser.userType);
     } else {
       EasyLoading.showInfo(str);
     }
 
     EasyLoading.dismiss();
-    print(currentUser.id);
   }
 
   bool validateFieldsSignUp() {
@@ -258,9 +250,7 @@ class AuthController extends GetxController {
       currentUser =
           await Get.put(FirestoreServices()).getUser(currentUser.id) ??
               UserModel();
-      currentUser.userType != "restaurant"
-          ? Get.offAll(const BottomNavUser())
-          : Get.offAll(const BottomNavRes());
+      _routeByUserType(currentUser.userType);
       EasyLoading.dismiss();
     } else {
       EasyLoading.showInfo("Wrong Credentials");
@@ -276,7 +266,6 @@ class AuthController extends GetxController {
       await user.sendEmailVerification();
       return true;
     } catch (e) {
-      print(e);
       return false;
     }
   }
@@ -290,7 +279,6 @@ class AuthController extends GetxController {
       await user.reload();
       return user.emailVerified;
     } catch (e) {
-      print(e);
       return false;
     }
   }
@@ -314,5 +302,13 @@ class AuthController extends GetxController {
     } else {
       EasyLoading.showInfo(response);
     }
+  }
+
+  void _routeByUserType(String type) {
+    if (type == "restaurant") {
+      Get.offAll(const BottomNavRes());
+      return;
+    }
+    Get.offAll(const BottomNavUser());
   }
 }

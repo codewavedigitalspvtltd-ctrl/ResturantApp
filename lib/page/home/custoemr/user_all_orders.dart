@@ -176,6 +176,7 @@ class _UserAllOrdersState extends State<UserAllOrders> {
                       final status = OrderFlowService.normalizedStatus(
                         data['status'] ?? data['orderStatus'],
                       );
+                      final isDelivery = OrderFlowService.resolveIsDelivery(data);
                       final createdAt =
                           (data['createdAt'] as Timestamp?)?.toDate();
 
@@ -292,9 +293,7 @@ class _UserAllOrdersState extends State<UserAllOrders> {
                                               child: text_widget(
                                                 OrderFlowService.statusLabel(
                                                   status,
-                                                  isDelivery:
-                                                      data['isDelivery'] ??
-                                                          true,
+                                                  isDelivery: isDelivery,
                                                 ),
                                                 fontSize: 12.5.sp,
                                                 fontWeight: FontWeight.w600,

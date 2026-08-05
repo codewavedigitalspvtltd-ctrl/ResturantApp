@@ -71,7 +71,7 @@ class _UserOrderDetailState extends State<UserOrderDetail> {
         final items = List<Map<String, dynamic>>.from(data['items'] ?? []);
         final createdAt = (data['createdAt'] as Timestamp?)?.toDate();
         final total = ((data['total'] ?? 0) as num).toDouble();
-        final isDelivery = data['isDelivery'] ?? true;
+        final isDelivery = OrderFlowService.resolveIsDelivery(data);
         final status = OrderFlowService.normalizedStatus(
           data['status'] ?? data['orderStatus'],
         );

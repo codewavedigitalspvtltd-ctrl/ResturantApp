@@ -57,7 +57,8 @@ class _SignupPageState extends State<SignupPage> {
                                 children: [
                                   Row(
                                     children: [
-                                      text_widget("Register here!",
+                                      text_widget(
+                                          "Register here!",
                                           fontSize: 21.sp,
                                           fontWeight: FontWeight.w700,
                                           isItalic: true),
@@ -186,7 +187,6 @@ class _SignupPageState extends State<SignupPage> {
                                       currentUser.userType = userType == 0
                                           ? "customer"
                                           : "restaurant";
-                                      print("userType ${currentUser.userType}");
                                       controller.signUp();
                                     },
                                     width: 90,

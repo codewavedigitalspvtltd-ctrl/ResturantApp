@@ -2,15 +2,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:foodapp/config/colors.dart';
-import 'package:foodapp/page/auth/reset_password.dart';
-import 'package:foodapp/page/auth/signup_page.dart';
 import 'package:foodapp/widgets/custom_button.dart';
 import 'package:foodapp/widgets/language.dart';
-import 'package:foodapp/widgets/ontap.dart';
 import 'package:foodapp/widgets/txt_field.dart';
 import 'package:foodapp/widgets/txt_widget.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 class ForgotPassword extends StatefulWidget {

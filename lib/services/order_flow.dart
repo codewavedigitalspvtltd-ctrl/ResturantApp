@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:foodapp/services/transaction_revenue.dart';
 
 class OrderFlowService {
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -22,6 +23,22 @@ class OrderFlowService {
   }
 
   static bool isOngoing(String status) => !isTerminalStatus(status);
+
+  static bool isDeliveryFromFields(
+    dynamic isDelivery,
+    dynamic fulfillmentType,
+  ) {
+    if (isDelivery is bool) return isDelivery;
+
+    final type = (fulfillmentType ?? '').toString().trim().toLowerCase();
+    if (type == 'pickup') return false;
+    if (type == 'delivery') return true;
+    return true;
+  }
+
+  static bool resolveIsDelivery(Map<String, dynamic> order) {
+    return isDeliveryFromFields(order['isDelivery'], order['fulfillmentType']);
+  }
 
   static String fulfillmentLabel(bool isDelivery) =>
       isDelivery ? 'Delivery' : 'Pickup';
@@ -219,6 +236,11 @@ class OrderFlowService {
       'orderStatus': newStatus,
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+
+    final updatedOrder = Map<String, dynamic>.from(order)
+      ..['status'] = newStatus
+      ..['orderStatus'] = newStatus;
+    await TransactionRevenueService.upsertTransactionFromOrder(updatedOrder);
 
     final isDelivery = (order['isDelivery'] as bool?) ?? true;
     final statusText = statusLabel(newStatus, isDelivery: isDelivery);

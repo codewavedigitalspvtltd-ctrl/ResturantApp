@@ -10,6 +10,7 @@ import 'package:foodapp/services/firestore.dart';
 import 'package:foodapp/services/global.dart';
 import 'package:foodapp/services/order_flow.dart';
 import 'package:foodapp/services/stripe.dart';
+import 'package:foodapp/services/transaction_revenue.dart';
 import 'package:foodapp/widgets/custom_button.dart';
 import 'package:foodapp/widgets/ontap.dart';
 import 'package:foodapp/widgets/pop.dart';
@@ -57,6 +58,8 @@ class _CartPageState extends State<CartPage> {
   }
 
   Future<void> _checkout() async {
+    final selectedIsDelivery = currentOrderIsDelivery;
+
     if (cartController.cart.isEmpty) {
       EasyLoading.showInfo('Your cart is empty.');
       return;
@@ -68,7 +71,7 @@ class _CartPageState extends State<CartPage> {
       return;
     }
 
-    if (isDelivery && addressController.text.trim().isEmpty) {
+    if (selectedIsDelivery && addressController.text.trim().isEmpty) {
       EasyLoading.showInfo('Please add a delivery address.');
       return;
     }
@@ -98,8 +101,8 @@ class _CartPageState extends State<CartPage> {
       subtotal: cartController.subtotal,
       discount: cartController.discount,
       total: cartController.grandTotal,
-      address: isDelivery ? addressController.text.trim() : '',
-      isDelivery: isDelivery,
+      address: selectedIsDelivery ? addressController.text.trim() : '',
+      isDelivery: selectedIsDelivery,
       location: currentUser.location ?? const GeoPoint(0, 0),
       createdAt: DateTime.now(),
       items: cartController.cart.map((item) {
@@ -127,8 +130,10 @@ class _CartPageState extends State<CartPage> {
         .collection('k_orders')
         .doc(orderId)
         .set(orderData);
+    await TransactionRevenueService.upsertTransactionFromOrder(orderData);
 
-    if (isDelivery && currentUser.address != addressController.text.trim()) {
+    if (selectedIsDelivery &&
+        currentUser.address != addressController.text.trim()) {
       currentUser.address = addressController.text.trim();
       await Get.find<FirestoreServices>().updateUser(currentUser);
     }

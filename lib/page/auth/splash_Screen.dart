@@ -24,9 +24,9 @@ class _SplashScreenState extends State<SplashScreen> {
     Timer(const Duration(seconds: 2), () async {
       // check if user is available
       currentUser.id != ""
-          ? currentUser.userType != 'restaurant'
-              ? Get.offAll(const BottomNavUser())
-              : Get.offAll(const BottomNavRes())
+          ? currentUser.userType == 'restaurant'
+              ? Get.offAll(const BottomNavRes())
+              : Get.offAll(const BottomNavUser())
           : Get.off(const BoardingPage());
 
       // ✅ Fully registered user → go to UserDrawer
