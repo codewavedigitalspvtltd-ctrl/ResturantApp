@@ -9,9 +9,9 @@ import 'package:foodapp/page/home/custoemr/policy_page.dart';
 import 'package:foodapp/page/home/custoemr/user_change_password.dart';
 import 'package:foodapp/page/home/resturant/edit_profile_res.dart';
 import 'package:foodapp/page/home/resturant/revenue_page.dart';
-import 'package:foodapp/page/home/resturant/subscription.dart';
 import 'package:foodapp/services/auth.dart';
 import 'package:foodapp/services/global.dart';
+import 'package:foodapp/widgets/account_deletion.dart';
 import 'package:foodapp/widgets/custom_button.dart';
 import 'package:foodapp/widgets/language.dart';
 import 'package:foodapp/widgets/ontap.dart';
@@ -105,17 +105,15 @@ class _ProfilePageResState extends State<ProfilePageRes> {
                         builder: (context, snapshot) {
                           final docs = snapshot.data?.docs ?? [];
                           final ratings = docs
-                              .map((doc) =>
-                                  ((doc.data()['rating'] ?? 0) as num)
-                                      .toDouble())
+                              .map((doc) => ((doc.data()['rating'] ?? 0) as num)
+                                  .toDouble())
                               .toList();
                           final average = ratings.isEmpty
                               ? 0.0
                               : ratings.reduce((a, b) => a + b) /
                                   ratings.length;
-                          final countText = docs.isEmpty
-                              ? '(0)'
-                              : '(${docs.length})';
+                          final countText =
+                              docs.isEmpty ? '(0)' : '(${docs.length})';
 
                           return Padding(
                             padding: const EdgeInsets.all(12.0),
@@ -306,35 +304,6 @@ class _ProfilePageResState extends State<ProfilePageRes> {
               SizedBox(height: 2.h),
               onPress(
                 ontap: () {
-                  Get.to(const SubscriptionPage());
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 22.0,
-                    vertical: 18.0,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: const Color(0xffEFEFEF)),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      Image.asset("assets/icons/p3.png", height: 2.6.h),
-                      SizedBox(width: 4.w),
-                      text_widget(
-                        "Subscription",
-                        color: Colors.black,
-                        fontSize: 14.5.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 2.h),
-              onPress(
-                ontap: () {
                   Get.to(const ContactUs());
                 },
                 child: Container(
@@ -381,8 +350,41 @@ class _ProfilePageResState extends State<ProfilePageRes> {
                       Image.asset("assets/icons/p5.png", height: 2.6.h),
                       SizedBox(width: 4.w),
                       text_widget(
-                        "Privacy Policy",
+                        "Privacy & Terms",
                         color: Colors.black,
+                        fontSize: 14.5.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 2.h),
+              onPress(
+                ontap: () {
+                  showDeleteAccountDialog(context);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22.0,
+                    vertical: 18.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: const Color(0xffEFEFEF)),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Remix.delete_bin_6_line,
+                        color: Colors.red.shade700,
+                        size: 2.6.h,
+                      ),
+                      SizedBox(width: 4.w),
+                      text_widget(
+                        "Delete Account",
+                        color: Colors.red.shade700,
                         fontSize: 14.5.sp,
                         fontWeight: FontWeight.w500,
                       ),

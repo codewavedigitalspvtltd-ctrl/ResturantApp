@@ -7,6 +7,7 @@ import 'package:foodapp/page/home/custoemr/policy_page.dart';
 import 'package:foodapp/page/home/custoemr/user_change_password.dart';
 import 'package:foodapp/services/auth.dart';
 import 'package:foodapp/services/global.dart';
+import 'package:foodapp/widgets/account_deletion.dart';
 import 'package:foodapp/widgets/custom_button.dart';
 import 'package:get/get.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -136,8 +137,17 @@ class RiderProfilePage extends StatelessWidget {
               ),
               _actionTile(
                 icon: Icons.privacy_tip_outlined,
-                title: 'Privacy Policy',
+                title: 'Privacy & Terms',
                 ontap: () => Get.to(const PrivacyPage()),
+              ),
+              _actionTile(
+                icon: Icons.delete_outline,
+                title: 'Delete Account',
+                color: Colors.red.shade700,
+                ontap: () => showDeleteAccountDialog(
+                  context,
+                  onDeleted: controller.resetDemo,
+                ),
               ),
             ],
           ),
@@ -194,6 +204,7 @@ class RiderProfilePage extends StatelessWidget {
     required IconData icon,
     required String title,
     required VoidCallback ontap,
+    Color? color,
   }) {
     return InkWell(
       onTap: ontap,
@@ -207,12 +218,13 @@ class RiderProfilePage extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, color: MyColors.primary),
+            Icon(icon, color: color ?? MyColors.primary),
             SizedBox(width: 3.w),
             Expanded(
               child: Text(
                 title,
                 style: TextStyle(
+                  color: color,
                   fontWeight: FontWeight.w600,
                   fontSize: 15.sp,
                 ),
